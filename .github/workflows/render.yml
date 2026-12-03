@@ -1,0 +1,33 @@
+name: Render Preview
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'code/src/videos/02_zuckerberg_fb/**'
+      - '.github/workflows/render.yml'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        working-directory: code
+        run: npm install
+      - name: Run gates check
+        working-directory: code
+        run: npx tsx --tsconfig src/videos/02_zuckerberg_fb/tsconfig.json src/engine/check/gates.ts
+      - name: Render Full Light Preview
+        working-directory: code
+        env:
+          VIDEO: 02_zuckerberg_fb
+          REMOTION_LOOK: full
+        run: npx remotion render src/index.ts Preview out/preview_full.mp4 --gl=swiftshader
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview_full
+          path: code/out/preview_full.mp4
+          
